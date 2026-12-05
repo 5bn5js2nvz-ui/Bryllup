@@ -344,9 +344,7 @@ const SETTINGS = {
       <p class="lead">Vi håper du har anledning til å feire sammen med oss. Her kan du gi oss beskjed om du kommer og registrere informasjonen vi trenger til bryllupshelgen.</p>
       <p><span class="deadline">Svarfrist: <span id="deadlineText"></span></span></p>
 
-      <div class="banner" id="demoBanner">
-        <strong>Innsending:</strong> Svarene sendes til bryllupets registreringsark. Vent til innsendingen er fullført.
-      </div>
+
 
       <form id="rsvpForm" novalidate>
         <div id="guests"></div>
@@ -634,6 +632,16 @@ const SETTINGS = {
     <p>${c.phone.split("/").map(n=>{const d=n.replace(/\D/g,""); return d?`<a href="tel:+47${d}">${esc(n.trim())}</a>`:esc(n.trim());}).join(" / ")}${c.email?` · ${esc(c.email)}`:""}</p></div>`).join("");
 
   // ----- RSVP -----
+  const RSVP_KEY = 'bryllup-rsvp-svar-v2';
+  let savedRsvp = null;
+  try { savedRsvp = JSON.parse(localStorage.getItem(RSVP_KEY) || 'null'); } catch (_) {}
+  let svarId = savedRsvp && savedRsvp.svarId || null;
+  function newSvarId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  }
   let guestCount = 0;
   function guestHtml(i){
     return `
@@ -685,6 +693,27 @@ const SETTINGS = {
     guestCount++;
   }
   addGuest();
+  if (savedRsvp && Array.isArray(savedRsvp.guests)) {
+    const list = savedRsvp.guests.slice(0, MAX_GUESTS);
+    for (let j = 1; j < list.length; j++) addGuest();
+    $("#email").value = savedRsvp.email || '';
+    $$("#guests .guest").forEach((card, j) => {
+      const g = list[j]; if (!g) return;
+      card.querySelector('input[type=text]').value = g.name || '';
+      const sat = card.querySelector('.satRadio[value="' + (g.attending ? 'ja' : 'nei') + '"]');
+      if (sat) { sat.checked = true; sat.dispatchEvent(new Event('change', {bubbles:true})); }
+      const diet = g.diet || '';
+      const select = card.querySelector('select');
+      const standard = Array.from(select.options).some(o => o.value === diet);
+      select.value = standard ? diet : diet ? 'Annet' : '';
+      if (!standard && diet) card.querySelector('textarea').value = diet.replace(/^Annet: ?/, '');
+      select.dispatchEvent(new Event('change', {bubbles:true}));
+      for (const field of ['fri', 'badstu']) {
+        const radio = card.querySelector('input[name^="' + field + '"][value="' + g[field] + '"]');
+        if (radio) radio.checked = true;
+      }
+    });
+  }
   $("#addGuest").addEventListener("click", addGuest);
   $("#guests").addEventListener("click", e=>{
     if(e.target.matches("[data-remove]")){ e.target.closest(".guest").remove(); }
@@ -741,7 +770,7 @@ const SETTINGS = {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ email: email.value.trim(), guests })
+        body: JSON.stringify({ svarId: svarId || (svarId = newSvarId()), email: email.value.trim(), guests })
       });
     } catch (error) {
       alert("Kunne ikke sende svaret. Kontroller internettforbindelsen og prøv igjen.");
@@ -749,6 +778,7 @@ const SETTINGS = {
       submitButton.textContent = "Send svar";
       return;
     }
+    try { localStorage.setItem(RSVP_KEY, JSON.stringify({ svarId, email: email.value.trim(), guests })); } catch (_) {}
     // no-cors means the browser cannot confirm that Google Sheets saved the response.
     submitButton.disabled = false;
     submitButton.textContent = "Send svar";

@@ -345,7 +345,7 @@ const SETTINGS = {
       <p><span class="deadline">Svarfrist: <span id="deadlineText"></span></span></p>
 
       <div class="banner" id="demoBanner">
-        <strong>Forhåndsvisning:</strong> Svarene lagres ikke ennå. Skjemaet viser en oppsummering, og lagring kobles på i neste steg.
+        <strong>Innsending:</strong> Svarene sendes til bryllupets registreringsark. Vent til innsendingen er fullført.
       </div>
 
       <form id="rsvpForm" novalidate>
@@ -702,7 +702,7 @@ const SETTINGS = {
     }
   });
 
-  $("#rsvpForm").addEventListener("submit", e=>{
+  $("#rsvpForm").addEventListener("submit", async e=>{
     e.preventDefault();
     let ok = true;
     $$("#guests .guest").forEach(card=>{
@@ -732,14 +732,34 @@ const SETTINGS = {
         badstu: (card.querySelector('input[type=radio][name^="badstu"]:checked')||{}).value
       };
     });
+    const submitButton = $("#rsvpForm").querySelector('button[type="submit"]');
+    if (submitButton.disabled) return;
+    submitButton.disabled = true;
+    submitButton.textContent = "Sender svar ...";
+    try {
+      await fetch("https://script.google.com/macros/s/AKfycbx8RRfbRU6VSwfWLgGBC1y2Cbmy3hV0X63I6o8hnRimvIKc5wlA1kdP_FNOZD8IK6N6/exec", {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ email: email.value.trim(), guests })
+      });
+    } catch (error) {
+      alert("Kunne ikke sende svaret. Kontroller internettforbindelsen og prøv igjen.");
+      submitButton.disabled = false;
+      submitButton.textContent = "Send svar";
+      return;
+    }
+    // no-cors means the browser cannot confirm that Google Sheets saved the response.
+    submitButton.disabled = false;
+    submitButton.textContent = "Send svar";
     const anyAttending = guests.some(g=>g.attending);
 
     $("#rsvpForm").hidden = true;
     $("#confirm").hidden = false;
     $("#confirmTitle").textContent = anyAttending ? "Takk for svaret!" : "Takk for beskjeden";
     $("#confirmText").textContent = anyAttending
-      ? "Vi har registrert svaret ditt og gleder oss til å feire sammen med dere."
-      : "Vi er glade for at du likevel ga beskjed. Du er savnet, og vi håper å ses en annen gang.";
+      ? "Svaret er sendt. Vi gleder oss til å feire sammen med dere!"
+      : "Svaret er sendt. Takk for at du ga beskjed.";
 
     const rows = [];
     rows.push(["Lørdag 31. juli", guests.map(g=>g.name+": "+(g.attending?"Kommer":"Kommer ikke")).join(", ")]);

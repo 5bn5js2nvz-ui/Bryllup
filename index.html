@@ -384,8 +384,8 @@ const SETTINGS = {
   </section>
 </section>
 
-<!-- ================= GAVER ================= -->
-<section class="view" id="gaver" aria-label="Gaver">
+<!-- =================  ================= -->
+<section class="view" id="" aria-label="">
   <section class="block">
     <div class="wrap" style="max-width:680px">
       <p class="eyebrow">Mer</p>
@@ -444,7 +444,7 @@ const SETTINGS = {
     <li class="more">
       <button class="navbtn" id="moreBtn" aria-expanded="false" aria-controls="morePanel"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mer</button>
       <div class="morepanel" id="morePanel" role="menu">
-        <button role="menuitem" data-go="gaver">Gaver</button>
+        <button role="menuitem" data-go=""></button>
         <button role="menuitem" data-go="opplev">Opplev området</button>
         <button role="menuitem" data-go="faq">Spørsmål og svar</button>
         <button role="menuitem" data-go="kontakt">Kontakt</button>
@@ -482,7 +482,7 @@ const SETTINGS = {
   tick(); setInterval(tick, 60*60*1000);
 
   // ----- Navigasjon -----
-  const views = ["hjem","program","svar","reise","gaver","opplev","faq","kontakt"];
+  const views = ["hjem","program","svar","reise","","opplev","faq","kontakt"];
   function go(name, opts={}){
     if(!views.includes(name)) name = "hjem";
     $$(".view").forEach(v=>v.classList.toggle("active", v.id===name));
@@ -605,9 +605,245 @@ const SETTINGS = {
     : `<div class="card"><p>[Overnattingsforslag kommer. Kategorier: ${accomCats.join(", ")}.]</p></div>`;
 
   // ----- Gaver -----
-  $("#giftList").innerHTML = SETTINGS.gifts.items.map(g=>`
-    <div class="card"><h3>${esc(g.title)}</h3><p>${esc(g.text||"")}</p>${g.qty?`<p class="subnote">Antall: ${esc(g.qty)}</p>`:""}${g.reservert?`<span class="chip">Reservert</span>`:""}${g.copy?`<p style="margin-top:10px;font-size:1.05rem;color:var(--ink)"><strong>Kontonummer:</strong> ${esc(g.copy.replace(/(\d{4})(\d{2})(\d+)/,'$1 $2 $3'))}</p><button type="button" class="btn light" style="margin-top:6px" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(g.copy)}');this.textContent='Kopiert!'">Kopier kontonummer</button>`:""}
-    ${g.url?`<div style="margin-top:12px"><a class="btn light" href="${esc(g.url)}" target="_blank" rel="noopener">Åpne</a></div>`:""}</div>`).join("");
+const GAVE_API = "https://script.google.com/macros/s/AKfycbyY6IrpKy-g8QJVdzpg1ggMbYINLmSrhCrmN2Sv1oEPU9gWC7zqOtISA3p3kQmNAYux/exec";
+
+const giftList = $("#giftList");
+let gaveSender = false;
+
+function visGaveMelding(tekst) {
+  const melding = document.createElement("p");
+  melding.textContent = tekst;
+  melding.setAttribute("role", "status");
+  giftList.replaceChildren(melding);
+}
+
+async function hentGaver() {
+  visGaveMelding("Henter gavelisten ...");
+
+  try {
+    const response = await fetch(GAVE_API);
+
+    if (!response.ok) {
+      throw new Error("Kunne ikke hente gavelisten");
+    }
+
+    const data = await response.json();
+
+    if (!data.success || !Array.isArray(data.gaver)) {
+      throw new Error(data.error || "Ugyldig svar");
+    }
+
+    visGaver(data.gaver);
+
+  } catch (error) {
+    visGaveMelding(
+      "Kunne ikke hente gavelisten. Prøv igjen senere."
+    );
+    console.error(error);
+  }
+}
+
+function visGaver(gaver) {
+  giftList.innerHTML = gaver.map(g => {
+
+    const erBidrag = g.id === "G008";
+    const fullt = g.ledig <= 0;
+
+    const lenke = String(g.lenke || "").trim();
+    const gyldigLenke = /^https:\/\/[^ ]+$/i.test(lenke);
+
+    const antall = erBidrag
+      ? ""
+      : `<p class="subnote">
+           Ledig: ${g.ledig} av ${g.antall}
+         </p>`;
+
+    const status = erBidrag
+      ? ""
+      : fullt
+        ? `<span class="chip">Fullt reservert</span>`
+        : `
+          <div style="margin-top:12px">
+            <label for="antall-${g.id}">Antall</label>
+            <select id="antall-${g.id}">
+              ${Array.from(
+                {length: Math.min(g.ledig, 100)},
+                (_, i) => `<option value="${i+1}">${i+1}</option>`
+              ).join("")}
+            </select>
+
+            <button type="button"
+                    class="btn"
+                    data-reserver="${esc(g.id)}">
+              Reserver
+            </button>
+          </div>
+        `;
+
+    const bidrag = erBidrag ? `
+      <p style="margin-top:10px">
+        <strong>Kontonummer:</strong> 4214 04 73698
+      </p>
+      <button type="button"
+              class="btn light"
+              data-kopier-konto>
+        Kopier kontonummer
+      </button>
+    ` : "";
+
+    const produktlenke = gyldigLenke ? `
+      <div style="margin-top:12px">
+        <a class="btn light"
+           href="${esc(lenke)}"
+           target="_blank"
+           rel="noopener noreferrer">
+          Åpne
+        </a>
+      </div>
+    ` : "";
+
+    return `
+      <div class="card">
+        <h3>${esc(g.navn)}</h3>
+        <p>${esc(g.beskrivelse || "")}</p>
+        ${antall}
+        ${status}
+        ${bidrag}
+        ${produktlenke}
+      </div>
+    `;
+
+  }).join("");
+}
+
+// Motta bekreftelse fra Google Apps Script
+function sendReservasjon(gaveId, antall) {
+  return new Promise((resolve, reject) => {
+    const requestId = crypto.randomUUID();
+    const frameName = "gaveframe_" + requestId.replace(/-/g, "");
+    const iframe = document.createElement("iframe");
+
+    iframe.name = frameName;
+    iframe.style.display = "none";
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = GAVE_API;
+    form.target = frameName;
+    form.style.display = "none";
+
+    const felter = {
+      gaveId,
+      antall: String(antall),
+      requestId
+    };
+
+    Object.entries(felter).forEach(([navn, verdi]) => {
+      const input = document.createElement("input");
+      input.name = navn;
+      input.value = verdi;
+      form.appendChild(input);
+    });
+
+    let ferdig = false;
+
+    function rydd() {
+      window.removeEventListener("message", mottaSvar);
+      clearTimeout(timer);
+      form.remove();
+      iframe.remove();
+    }
+
+    function mottaSvar(event) {
+      const data = event.data;
+
+      if (!data || data.requestId !== requestId) return;
+
+      if (
+        event.origin !== "https://script.google.com" &&
+        !event.origin.endsWith(".googleusercontent.com")
+      ) return;
+
+      if (ferdig) return;
+      ferdig = true;
+      rydd();
+
+      if (data.success) {
+        resolve(data);
+      } else {
+        reject(new Error(data.error || "Reservasjonen feilet"));
+      }
+    }
+
+    const timer = setTimeout(() => {
+      if (ferdig) return;
+      ferdig = true;
+      rydd();
+      reject(new Error("Ingen bekreftelse mottatt"));
+    }, 20000);
+
+    window.addEventListener("message", mottaSvar);
+
+    document.body.appendChild(iframe);
+    document.body.appendChild(form);
+
+    form.submit();
+  });
+}
+
+// Håndter knapper
+giftList.addEventListener("click", async event => {
+
+  const kopier = event.target.closest("[data-kopier-konto]");
+
+  if (kopier) {
+    try {
+      await navigator.clipboard.writeText("42140473698");
+      kopier.textContent = "Kopiert!";
+    } catch {
+      alert("Kunne ikke kopiere kontonummeret.");
+    }
+    return;
+  }
+
+  const knapp = event.target.closest("[data-reserver]");
+  if (!knapp || gaveSender) return;
+
+  const gaveId = knapp.dataset.reserver;
+  const velger = document.getElementById("antall-" + gaveId);
+  const antall = Number(velger.value);
+
+  if (!Number.isInteger(antall) || antall < 1) return;
+
+  if (!confirm(`Vil du reservere ${antall} stk?`)) return;
+
+  gaveSender = true;
+  knapp.disabled = true;
+  knapp.textContent = "Registrerer ...";
+
+  try {
+    await sendReservasjon(gaveId, antall);
+
+    alert("Takk! Reservasjonen er registrert.");
+    await hentGaver();
+
+  } catch (error) {
+    alert(
+      "Vi fikk ikke bekreftet reservasjonen. " +
+      "Sjekk gavelisten før du prøver igjen."
+    );
+    console.error(error);
+    await hentGaver();
+
+  } finally {
+    gaveSender = false;
+    knapp.disabled = false;
+    knapp.textContent = "Reserver";
+  }
+});
+
+// Hent gavelisten når nettsiden åpnes
+hentGaver();
 
   // ----- Opplev -----
   const areaCats = ["Fjellturer","Natur & fjord","Mat & drikke","Aktiviteter","Severdighet","Dagsturer","Regnværsdager"];

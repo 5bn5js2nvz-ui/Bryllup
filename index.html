@@ -717,78 +717,96 @@ function visGaver(gaver) {
 }
 
 // Motta bekreftelse fra Google Apps Script
-function sendReservasjon(gaveId, antall) {
-  return new Promise((resolve, reject) => {
-    const requestId = crypto.randomUUID();
-    const frameName = "gaveframe_" + requestId.replace(/-/g, "");
-    const iframe = document.createElement("iframe");
+async function sendReservasjon(gaveId, antall) {
+  // Les antall reserverte før innsending
+  const response = await fetch(GAVE_API, {
+    cache: "no-store"
+  });
 
-    iframe.name = frameName;
-    iframe.style.display = "none";
+  if (!response.ok) {
+    throw new Error("Kunne ikke hente gavestatus");
+  }
 
-    const form = document.createElement("form");
-    form.method = "POST";
-    form.action = GAVE_API;
-    form.target = frameName;
-    form.style.display = "none";
+  const data = await response.json();
 
-    const felter = {
-      gaveId,
-      antall: String(antall),
-      requestId
-    };
+  if (!data.success) {
+    throw new Error("Kunne ikke kontrollere gavelisten");
+  }
 
-    Object.entries(felter).forEach(([navn, verdi]) => {
-      const input = document.createElement("input");
-      input.name = navn;
-      input.value = verdi;
-      form.appendChild(input);
-    });
+  const gave = data.gaver.find(g => g.id === gaveId);
 
-    let ferdig = false;
+  if (!gave || gave.ledig < antall) {
+    throw new Error("Gaven er ikke lenger tilgjengelig");
+  }
 
-    function rydd() {
-      window.removeEventListener("message", mottaSvar);
-      clearTimeout(timer);
-      form.remove();
-      iframe.remove();
-    }
+  const tidligereReservert = gave.reservert;
 
-    function mottaSvar(event) {
-      const data = event.data;
+  // Send reservasjonen via skjult skjema
+  const iframe = document.createElement("iframe");
+  iframe.name = "gave_" + Date.now();
+  iframe.style.display = "none";
 
-      if (!data || data.requestId !== requestId) return;
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = GAVE_API;
+  form.target = iframe.name;
+  form.style.display = "none";
+
+  const requestId = crypto.randomUUID();
+
+  for (const [navn, verdi] of Object.entries({
+    gaveId,
+    antall: String(antall),
+    requestId
+  })) {
+    const input = document.createElement("input");
+    input.name = navn;
+    input.value = verdi;
+    form.appendChild(input);
+  }
+
+  document.body.appendChild(iframe);
+  document.body.appendChild(form);
+
+  form.submit();
+
+  // Kontroller om antallet har økt
+  try {
+    for (let i = 0; i < 15; i++) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      const kontroll = await fetch(GAVE_API, {
+        cache: "no-store"
+      });
+
+      if (!kontroll.ok) continue;
+
+      const resultat = await kontroll.json();
+
+      if (!resultat.success) continue;
+
+      const oppdatert = resultat.gaver.find(
+        g => g.id === gaveId
+      );
 
       if (
-  event.origin !== "https://script.google.com" &&
-  !event.origin.endsWith(".googleusercontent.com")
-) return;
-
-      if (ferdig) return;
-      ferdig = true;
-      rydd();
-
-      if (data.success) {
-        resolve(data);
-      } else {
-        reject(new Error(data.error || "Reservasjonen feilet"));
+        oppdatert &&
+        oppdatert.reservert >= tidligereReservert + antall
+      ) {
+        return {
+          success: true,
+          gaveId,
+          reservert: oppdatert.reservert
+        };
       }
     }
 
-    const timer = setTimeout(() => {
-      if (ferdig) return;
-      ferdig = true;
-      rydd();
-      reject(new Error("Ingen bekreftelse mottatt"));
-    }, 20000);
+    throw new Error("Reservasjonen kunne ikke bekreftes");
 
-    window.addEventListener("message", mottaSvar);
-
-    document.body.appendChild(iframe);
-    document.body.appendChild(form);
-
-    form.submit();
-  });
+  } finally {
+    form.remove();
+    iframe.remove();
+  }
 }
 
 // Håndter knapper

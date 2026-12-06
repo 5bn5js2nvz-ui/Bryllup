@@ -760,9 +760,9 @@ function sendReservasjon(gaveId, antall) {
       if (!data || data.requestId !== requestId) return;
 
       if (
-        event.origin !== "https://script.google.com" &&
-        !event.origin.endsWith(".googleusercontent.com")
-      ) return;
+  event.origin !== "https://script.google.com" &&
+  !event.origin.endsWith(".googleusercontent.com")
+) return;
 
       if (ferdig) return;
       ferdig = true;

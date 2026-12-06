@@ -646,32 +646,28 @@ async function hentGaver() {
 function visGaver(gaver) {
   giftList.innerHTML = gaver.map(g => {
 
-    const erBidrag = g.id === "G008";
+    const type = g.type || "Antall";
+    const erAntall = type === "Antall";
+    const erBidrag = type === "Bidrag";
     const fullt = g.ledig <= 0;
 
     const lenke = String(g.lenke || "").trim();
     const gyldigLenke = /^https:\/\/[^\s]+$/i.test(lenke);
 
-    // Vis antall ledige
-    const antall = erBidrag
-      ? ""
-      : `
-        <p class="subnote">
-          Ledig: ${g.ledig} av ${g.antall}
-        </p>
-      `;
+    // Vanlig gave med reservasjon
+    const antall = erAntall
+      ? `<p class="subnote">
+           Ledig: ${g.ledig} av ${g.antall}
+         </p>`
+      : "";
 
-    // Reservasjon
-    const status = erBidrag
+    const status = !erAntall
       ? ""
       : fullt
         ? `<span class="chip">Fullt reservert</span>`
         : `
           <div style="margin-top:12px">
-
-            <label for="antall-${g.id}">
-              Antall
-            </label>
+            <label for="antall-${g.id}">Antall</label>
 
             <div style="
               display:flex;
@@ -680,22 +676,13 @@ function visGaver(gaver) {
               margin-top:8px;
               flex-wrap:wrap;
             ">
-
               <select
                 id="antall-${g.id}"
-                style="
-                  width:85px;
-                  min-width:85px;
-                  flex:none;
-                "
+                style="width:85px;min-width:85px;flex:none;"
               >
                 ${Array.from(
                   {length: Math.min(g.ledig, 100)},
-                  (_, i) => `
-                    <option value="${i+1}">
-                      ${i+1}
-                    </option>
-                  `
+                  (_, i) => `<option value="${i+1}">${i+1}</option>`
                 ).join("")}
               </select>
 
@@ -706,42 +693,43 @@ function visGaver(gaver) {
               >
                 Reserver
               </button>
-
             </div>
           </div>
         `;
 
-    // Bidrag til bryllupsreisen
+    // Bidrag med kontonummer
+    const kontonummer = String(g.kontonummer || "");
+
     const bidrag = erBidrag
       ? `
         <div style="margin-top:18px">
-
           <p style="
             font-size:1.05rem;
             color:var(--ink);
             margin-bottom:18px;
           ">
             <strong>Kontonummer:</strong>
-            4214 04 73698
+            ${esc(kontonummer.replace(
+              /(\d{4})(\d{2})(\d+)/,
+              "$1 $2 $3"
+            ))}
           </p>
 
           <button
             type="button"
             class="btn light"
-            data-kopier-konto
+            data-kopier-konto="${esc(kontonummer)}"
           >
             Kopier kontonummer
           </button>
-
         </div>
       `
       : "";
 
-    // Produktlenke
-    const produktlenke = gyldigLenke
+    // Produktlenke vises kun for Antall
+    const produktlenke = erAntall && gyldigLenke
       ? `
         <div style="margin-top:18px">
-
           <a
             class="btn light"
             href="${esc(lenke)}"
@@ -750,33 +738,26 @@ function visGaver(gaver) {
           >
             Åpne lenke
           </a>
-
         </div>
       `
       : "";
 
-    // Gavekort
+    // Tekstgaver får kun navn og beskrivelse
     return `
       <div class="card">
-
         <h3>${esc(g.navn)}</h3>
-
         <p>${esc(g.beskrivelse || "")}</p>
 
         ${antall}
-
         ${status}
-
         ${bidrag}
-
         ${produktlenke}
-
       </div>
     `;
 
   }).join("");
 }
-
+  
 // Motta bekreftelse fra Google Apps Script
 async function sendReservasjon(gaveId, antall) {
   // Les antall reserverte før innsending
@@ -877,7 +858,9 @@ giftList.addEventListener("click", async event => {
 
   if (kopier) {
     try {
-      await navigator.clipboard.writeText("42140473698");
+      await navigator.clipboard.writeText(
+  kopier.dataset.kopierKonto
+);
       kopier.textContent = "Kopiert!";
     } catch {
       alert("Kunne ikke kopiere kontonummeret.");

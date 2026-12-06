@@ -664,6 +664,26 @@ function visGaver(gaver) {
         ? `<span class="chip">Fullt reservert</span>`
         : `
           <div style="margin-top:12px">
+  <label for="antall-${g.id}">Antall</label>
+
+  <div style="display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap;">
+
+    <select id="antall-${g.id}"
+            style="width:85px;min-width:85px;flex:none;">
+      ${Array.from(
+        {length: Math.min(g.ledig, 100)},
+        (_, i) => `<option value="${i+1}">${i+1}</option>`
+      ).join("")}
+    </select>
+
+    <button type="button"
+            class="btn"
+            data-reserver="${esc(g.id)}">
+      Reserver
+    </button>
+
+  </div>
+</div>
             <label for="antall-${g.id}">Antall</label>
             <select id="antall-${g.id}">
               ${Array.from(

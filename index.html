@@ -207,7 +207,7 @@ const SETTINGS = {
   location: "Sæbø, Ørsta",
   ceremony: { name: "Hjørundfjord kyrkje", address: "[Adresse kommer]", mapUrl: "" },
   party:    { name: "Bondalen grendahus", address: "[Adresse kommer]", mapUrl: "" },
-  welcomeText: "Vi gleder oss til å samle familie og venner til en helg i vakre Sæbø. Her finner dere alt dere trenger å vite om bryllupshelgen – program, reise, overnatting og litt inspirasjon til hva dere kan oppleve mens dere er her.",
+  welcomeText: "Vi gleder oss til å samle familie og venner i den vakre bygda Sæbø i Ørsta. Her finner dere alt dere trenger å vite om bryllupshelga – program, reise, overnatting og litt inspirasjon til hva dere kan oppleve mens dere er her.",
   contacts: [
     { role: "Brud", name: "Tuva", phone: "480 56 126", email: "" },
     { role: "Brudgom", name: "Håvar", phone: "917 92 452", email: "" },
@@ -300,7 +300,7 @@ const SETTINGS = {
 
   <section class="block" style="padding-bottom:26px">
     <div class="wrap center">
-      <h2>Velkommen til Sæbø</h2>
+      <h2>Velkommen til Ørsta</h2>
       <p class="lead" id="welcome" style="max-width:640px;margin:0 auto"></p>
       <div class="divider" role="presentation"></div>
     </div>
@@ -324,7 +324,7 @@ const SETTINGS = {
   <section class="block">
     <div class="wrap">
       <p class="eyebrow">Program</p>
-      <h1>Bryllupshelgen</h1>
+      <h1>Bryllupshelga</h1>
       <div class="days" role="tablist" aria-label="Velg dag">
         <button class="tab" role="tab" aria-selected="true" data-day="fredag">Fredag<small>30. juli</small></button>
         <button class="tab" role="tab" aria-selected="false" data-day="lordag">Lørdag<small>31. juli</small></button>
@@ -378,7 +378,7 @@ const SETTINGS = {
       <div class="grid" id="travelGrid" style="margin-top:20px"></div>
 
       <h2 style="margin-top:44px">Overnatting</h2>
-      <p>Vi håper flest mulig får til å bo i Sæbø og nyte den fantastiske plassen. Det går også fint å bo i Ørsta, men da blir det litt mer frem og tilbake.</p>
+      <p>Vi håper flest mulig får til å bo i Sæbø og nyte den fantastiske plassen. Det går også fint å bo i Ørsta, men da kan det bli litt mer frem og tilbake.</p>
       <div id="accomGrid" class="grid"></div>
     </div>
   </section>
@@ -492,7 +492,7 @@ const SETTINGS = {
       if(active && b.dataset.go===name) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
     });
     closeMore();
-    if(!opts.silent) history.replaceState(null,"","#"+name);
+    if(!opts.silent) history.pushState(null,"","#"+name);
     window.scrollTo({top:0,behavior:"instant"});
   }
   document.addEventListener("click", e=>{
@@ -649,7 +649,7 @@ const SETTINGS = {
       <h3><span>Gjest ${i+1}${i===0?" (deg)":""}</span>${i>0?'<button type="button" class="remove" data-remove>Fjern</button>':""}</h3>
       <div class="field"><label for="name${i}">Fullt navn *</label><input type="text" id="name${i}" autocomplete="name" required></div>
       ${i===0?`
-        <div class="field"><label for="email">E-postadresse</label><input type="email" id="email" autocomplete="email"><p class="hint">Valgfritt. Brukes bare for å sende ut informasjon hvis det skjer noen endring.</p></div>
+        <div class="field"><label for="email">E-postadresse</label><input type="email" id="email" autocomplete="email"><p class="hint">Valgfritt. Brukes til å sende bekreftelse på svaret ditt og informasjon dersom det skjer endringer.</p></div>
 `:""}
       <fieldset style="border:0;padding:0;margin:18px 0">
         <legend class="legend">Kommer ${i===0?"du":"denne gjesten"} i bryllupet lørdag 31. juli? *</legend>
@@ -668,7 +668,7 @@ const SETTINGS = {
         </div>
         <div class="field" data-dietwrap hidden><label for="dietText${i}">Beskriv allergier eller andre behov</label><textarea id="dietText${i}"></textarea></div>
         <fieldset style="border:0;padding:0;margin:0 0 18px">
-          <legend class="legend">Tenker ${i===0?"du":"denne gjesten"} å være med på badstu lørdag kl. 10?</legend>
+          <legend class="legend">Vil ${i===0?"du":"denne gjesten"} være med på badstu lørdag kl. 10?</legend>
           <div class="opts">
             <label class="opt"><input type="radio" name="badstu${i}" value="ja"> Ja</label>
             <label class="opt"><input type="radio" name="badstu${i}" value="nei"> Nei</label>
@@ -676,18 +676,14 @@ const SETTINGS = {
           </div>
           <p class="hint">Ikke bindende. Svaret er bare for å planlegge.</p>
         </fieldset>
-        <div class="field"><span class="legend">Blir ${i===0?"du":"denne gjesten"} med på grilling fredag kl. 19:00?</span>
+        <div class="field"><span class="legend">Vil ${i===0?"du":"denne gjesten"} være med på grilling fredag kl. 19:00?</span>
           <div class="opts">
             <label class="opt"><input type="radio" name="fri${i}" value="ja"> Ja</label>
             <label class="opt"><input type="radio" name="fri${i}" value="nei"> Nei</label>
           </div>
           <p class="hint">Ikke bindende. Svaret er bare for å hjelpe til med planlegging av innkjøp av tilbehør.</p>
         </div>
-        <div class="field">
-          <label for="song${i}">Hvilken sang får ${i===0?"deg":"denne gjesten"} ut på dansegulvet?</label>
-          <input type="text" id="song${i}" maxlength="200" placeholder="Artist – sangtittel">
-          <p class="hint">Valgfritt. Legg gjerne inn en ønskesang til festen.</p>
-        </div>
+        <div class="field"><label for="song${i}">Hvilken sang får ${i===0?"deg":"denne gjesten"} ut på dansegulvet?</label><input type="text" id="song${i}" maxlength="200" placeholder="Artist – sangtittel"><p class="hint">Valgfritt. Legg gjerne inn en ønskesang til festen.</p></div>
       </div>
     </div>`;
   }
@@ -704,7 +700,7 @@ const SETTINGS = {
     $("#email").value = savedRsvp.email || '';
     $$("#guests .guest").forEach((card, j) => {
       const g = list[j]; if (!g) return;
-      card.querySelector('input[id^="song"]').value = g.song || '';
+      card.querySelector('input[id^="song"]').value = g.song || "";
       card.querySelector('input[type=text]').value = g.name || '';
       const sat = card.querySelector('.satRadio[value="' + (g.attending ? 'ja' : 'nei') + '"]');
       if (sat) { sat.checked = true; sat.dispatchEvent(new Event('change', {bubbles:true})); }
@@ -820,7 +816,7 @@ const SETTINGS = {
 <script>
 (function(){
   const EXACT = {
-    "Vi gleder oss til å samle familie og venner til en helg i vakre Sæbø. Her finner dere alt dere trenger å vite om bryllupshelgen – program, reise, overnatting og litt inspirasjon til hva dere kan oppleve mens dere er her.":
+    "Vi gleder oss til å samle familie og venner i den vakre bygda Sæbø i Ørsta. Her finner dere alt dere trenger å vite om bryllupshelga – program, reise, overnatting og litt inspirasjon til hva dere kan oppleve mens dere er her.":
     "Me gler oss til å samle familie og venner til ei helg i vakre Sæbø. Her finn dykk alt dykk treng å vite om bryllaupshelgen – program, reise, overnatting og litt inspirasjon til kva dykk kan oppleve medan dykk er her."
   };
   const WORDS = [

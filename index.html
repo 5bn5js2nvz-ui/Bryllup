@@ -924,7 +924,7 @@ hentGaver();
   renderArea();
 
   // ----- FAQ & kontakt -----
-  $("#faqList").innerHTML = SETTINGS.faq.map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
+  $("#faqList").innerHTML = SETTINGS.faq.map(f=>`<details><summary>${esc(f.q)}</summary><p style="white-space:pre-line">${esc(f.a)}</p></details>`).join("");
   $("#contactList").innerHTML = SETTINGS.contacts.map(c=>`
     <div class="card"><p class="eyebrow">${esc(c.role)}</p><h3>${esc(c.name)}</h3>
     <p>${c.phone.split("/").map(n=>{const d=n.replace(/\D/g,""); return d?`<a href="tel:+47${d}">${esc(n.trim())}</a>`:esc(n.trim());}).join(" / ")}${c.email?` · ${esc(c.email)}`:""}</p></div>`).join("");

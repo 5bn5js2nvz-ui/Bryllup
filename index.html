@@ -482,7 +482,7 @@ const SETTINGS = {
   tick(); setInterval(tick, 60*60*1000);
 
   // ----- Navigasjon -----
-  const views = ["hjem","program","svar","reise","","opplev","faq","kontakt"];
+  const views = ["hjem","program","svar","reise","gaver","opplev","faq","kontakt"];
   function go(name, opts={}){
     if(!views.includes(name)) name = "hjem";
     $$(".view").forEach(v=>v.classList.toggle("active", v.id===name));

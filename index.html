@@ -944,7 +944,7 @@ hentGaver();
   function guestHtml(i){
     return `
     <div class="guest" data-idx="${i}">
-      <h3><span>Gjest ${i+1}${i===0?" (deg)":""}</span>${i>0?'<button type="button" class="remove" data-remove>Fjern</button>':""}</h3>
+      <h3><span>Gjest ${i+1}${i===0?" (deg)":""}</span>${i===0?'<button type="button" class="remove" data-clear>Tøm</button>':'<button type="button" class="remove" data-remove>Fjern</button>'}</h3>
       <div class="field"><label for="name${i}">Fullt navn *</label><input type="text" id="name${i}" autocomplete="name" required></div>
       ${i===0?`
         <div class="field"><label for="email">E-postadresse</label><input type="email" id="email" autocomplete="email"><p class="hint">Valgfritt. Brukes til å sende bekreftelse på svaret ditt og informasjon dersom det skjer endringer.</p></div>

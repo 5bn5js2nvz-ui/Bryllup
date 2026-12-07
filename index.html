@@ -1145,9 +1145,112 @@ hentGaver();
 <script>
 (function(){
   const EXACT = {
-    "Vi gleder oss til å samle familie og venner i den vakre bygda Sæbø i Ørsta. Her finner dere alt dere trenger å vite om bryllupshelga – program, reise, overnatting og litt inspirasjon til hva dere kan oppleve mens dere er her.":
-    "Vi gler oss til å samle familie og vener til ei helg i vakre Sæbø. Her finn de alt de treng å vite om bryllaupshelga – program, reise, overnatting og litt inspirasjon til kva de kan oppleve medan de er her."
-  };
+
+  // VELKOMSTTEKST
+  "Vi gleder oss til å samle familie og venner i den vakre bygda Sæbø i Ørsta. Her finner dere alt dere trenger å vite om bryllupshelga – program, reise, overnatting og litt inspirasjon til hva dere kan oppleve mens dere er her.":
+  "Vi gler oss til å samle familie og vener til ei helg i vakre Sæbø. Her finn de alt de treng å vite om bryllaupshelga – program, reise, overnatting og litt inspirasjon til kva de kan oppleve medan de er her.",
+
+  // RSVP – INTRODUKSJON
+  "Vi håper du har anledning til å feire sammen med oss. Her kan du gi oss beskjed om du kommer og registrere informasjonen vi trenger til bryllupshelga.":
+  "Vi håpar du har høve til å feire saman med oss. Her kan du seie frå om du kjem, og fylle inn opplysningane vi treng til bryllaupshelga.",
+
+  // PERSONOPPLYSNINGER
+  "Gjest 1 (deg)":
+  "Gjest 1 (deg)",
+
+  "Fullt navn *":
+  "Fullt namn *",
+
+  "E-postadresse":
+  "E-postadresse",
+
+  "Valgfritt. Brukes til å sende bekreftelse på svaret ditt og informasjon dersom det skjer endringer.":
+  "Valfritt. Vi brukar adressa til å sende deg stadfesting på svaret ditt og informasjon dersom noko endrar seg.",
+
+  // DELTAKELSE LØRDAG
+  "Kommer du i bryllupet lørdag 31. juli? *":
+  "Kjem du i bryllaupet laurdag 31. juli? *",
+
+  "Kommer denne gjesten i bryllupet lørdag 31. juli? *":
+  "Kjem denne gjesten i bryllaupet laurdag 31. juli? *",
+
+  "Ja, jeg kommer!":
+  "Ja, eg kjem!",
+
+  "Ja, gjesten kommer!":
+  "Ja, gjesten kjem!",
+
+  "Nei, kan dessverre ikke komme…":
+  "Nei, eg kan dessverre ikkje kome …",
+
+  "Nei, gjesten kommer dessverre ikke…":
+  "Nei, gjesten kan dessverre ikkje kome …",
+
+  "Velg ett alternativ.":
+  "Vel eitt alternativ.",
+
+  // ALLERGIER OG MAT
+  "Allergier eller andre mathensyn":
+  "Allergiar eller andre matomsyn",
+
+  "Beskriv allergier eller andre behov":
+  "Skriv om allergiar eller andre behov",
+
+  // BADSTU
+  "Vil du være med på badstu lørdag kl. 10?":
+  "Vil du vere med i badstova laurdag kl. 10?",
+
+  "Vil denne gjesten være med på badstu lørdag kl. 10?":
+  "Vil denne gjesten vere med i badstova laurdag kl. 10?",
+
+  "Ikke bindende. Svaret er bare for å planlegge.":
+  "Ikkje bindande. Svaret hjelper oss med planlegginga.",
+
+  // GRILLING
+  "Vil du være med på grilling fredag kl. 19:00?":
+  "Vil du vere med på grilling fredag kl. 19.00?",
+
+  "Vil denne gjesten være med på grilling fredag kl. 19:00?":
+  "Vil denne gjesten vere med på grilling fredag kl. 19.00?",
+
+  "Ikke bindende. Svaret er bare for å hjelpe til med planlegging av innkjøp av tilbehør.":
+  "Ikkje bindande. Svaret hjelper oss med å planleggje innkjøp av tilbehøyr.",
+
+  // ØNSKESANG
+  "Hvilken sang får deg ut på dansegulvet?":
+  "Kva song får deg ut på dansegolvet?",
+
+  "Hvilken sang får denne gjesten ut på dansegulvet?":
+  "Kva song får denne gjesten ut på dansegolvet?",
+
+  "Valgfritt. Legg gjerne inn en ønskesang til festen.":
+  "Valfritt. Legg gjerne inn ein ønskjesong til festen.",
+
+  // PERSONVERN
+  "Opplysningene samles inn kun for å planlegge bryllupet. De er ikke synlige for andre.":
+  "Opplysningane blir berre samla inn for å planleggje bryllaupet. Dei er ikkje synlege for andre.",
+
+  // BEKREFTELSE
+  "Svaret er sendt. Vi gleder oss til å feire sammen med dere!":
+  "Svaret er sendt. Vi gler oss til å feire saman med dykk!",
+
+  "Svaret er sendt. Takk for at du ga beskjed.":
+  "Svaret er sendt. Takk for at du sa frå.",
+
+  "Takk for svaret!":
+  "Takk for svaret!",
+
+  "Takk for beskjeden":
+  "Takk for beskjeden",
+
+  "Endre svaret":
+  "Endre svaret",
+
+  // FEILMELDINGER
+  "Kunne ikke sende svaret. Kontroller internettforbindelsen og prøv igjen.":
+  "Kunne ikkje sende svaret. Kontroller internettsambandet og prøv igjen."
+
+};
   const WORDS = [
 
   // DE OG DYKK – HELE UTTRYKK

@@ -1014,22 +1014,53 @@ hentGaver();
       }
     });
   }
+
   $("#addGuest").addEventListener("click", addGuest);
+
   $("#guests").addEventListener("click", e=>{
-    if(e.target.matches("[data-remove]")){ e.target.closest(".guest").remove(); }
+    if(e.target.matches("[data-remove]")){
+      e.target.closest(".guest").remove();
+    }
+
+    if(e.target.matches("[data-clear]")){
+      const card = e.target.closest(".guest");
+
+      // Tøm kun Gjest 1
+      if(card.dataset.idx !== "0") return;
+
+      // Tøm alle feltene
+      card.querySelectorAll("input, select, textarea").forEach(el=>{
+        if(el.type === "radio" || el.type === "checkbox"){
+          el.checked = false;
+        } else {
+          el.value = "";
+        }
+      });
+
+      // Skjul detaljer og feilmeldinger
+      card.querySelector(".gdetails").hidden = true;
+      card.querySelector("[data-dietwrap]").hidden = true;
+      card.querySelectorAll(".err").forEach(el=>{
+        el.classList.remove("show");
+      });
+    }
   });
+
   $("#guests").addEventListener("change", e=>{
     const t = e.target;
+
     if(t.classList.contains("satRadio")){
       const card = t.closest(".guest");
       card.querySelector(".gdetails").hidden = t.value !== "ja";
       card.querySelector(".satErr").classList.remove("show");
     }
+
     if(t.id && t.id.startsWith("diet")){
       const w = t.closest(".guest").querySelector("[data-dietwrap]");
       w.hidden = !(t.value==="Annet");
     }
   });
+
 
   $("#rsvpForm").addEventListener("submit", async e=>{
     e.preventDefault();

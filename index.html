@@ -1038,7 +1038,7 @@ hentGaver();
       });
 
       // Skjul detaljer og feilmeldinger
-      card.querySelector(".gdetails").hidden = true;
+      card.querySelector(".gdetails").hidden = false;
       card.querySelector("[data-dietwrap]").hidden = true;
       card.querySelectorAll(".err").forEach(el=>{
         el.classList.remove("show");

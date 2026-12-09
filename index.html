@@ -242,7 +242,17 @@ const SETTINGS = {
   ],
   localTransport: "[Informasjon om transport mellom overnatting og bryllupsstedene kommer.]",
   accommodation: [
-    { name:"Sagafjord Hotel", category:"Hotell", description:"Hotell ved fjorden i Sæbø, med egen marina og restaurant.", address:"", distance:"", bookingUrl:"", phone:"", note:"Vi har reservert en del rom her. Kontakt en av oss om dere ønsker rom.", mapUrl:"https://www.google.com/maps/search/?api=1&query=Sagafjord%20Hotel%2C%20%C3%98yragata%208%2C%206165%20S%C3%A6b%C3%B8" },
+    {
+  name: "Sagafjord Hotel",
+  category: "Hotell",
+  description: "Hotell ved fjorden i Sæbø, med egen marina og restaurant.",
+  address: "",
+  distance: "",
+  bookingUrl: "mailto:info@sagafjordhotel.no?subject=Romreservasjon%20Tuva",
+  phone: "+4770049500",
+  note: "Vi har reservert noen rom til dere som ønsker å bo på Sagafjord Hotel under bryllupshelgen. Ta kontakt med hotellet på e-post eller telefon og oppgi «Tuva» ved bestilling.\n\nPriser per natt med frokost:\n• Dobbeltrom med utsikt: 2 900 kr\n• Dobbeltrom uten utsikt: 2 500 kr\n• Enkeltrom: 1 800 kr",
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=Sagafjord%20Hotel%2C%20%C3%98yragata%208%2C%206165%20S%C3%A6b%C3%B8"
+},
     { name:"Havila Hotel Ivar Aasen", category:"Hotell", description:"Hotell i sentrum av Ørsta, med restaurant og konferanserom.", address:"Parkveien 9, 6150 Ørsta", distance:"Ca. 27 km til Sæbø", bookingUrl:"https://www.visitnorway.com/listings/havila-hotel-ivar-aasen/235142/", mapUrl:"https://www.google.com/maps/search/?api=1&query=Havila%20Hotel%20Ivar%20Aasen%2C%20Parkveien%209%2C%206150%20%C3%98rsta", phone:"", note:"" },
     { name:"Hjørundfjord Camping", category:"Camping", description:"Camping ved Hjørundfjorden med 11 hytter, plass til bobil, campingvogn og telt.", address:"", distance:"", bookingUrl:"https://www.hjorundfjord-camping.no/", mapUrl:"https://www.google.com/maps/search/?api=1&query=Hj%C3%B8rundfjord%20Camping%2C%206165%20S%C3%A6b%C3%B8", phone:"", note:"" },
     { name:"Bondalselva Camping", category:"Camping", description:"Campingplass ved Bondalselva, med 10 hytter og plass til bobil, campingvogn og telt.", address:"", distance:"", bookingUrl:"https://campio.no/campsite/bondalselva-camping", mapUrl:"https://www.google.com/maps/search/?api=1&query=62.205112%2C6.476603", phone:"", note:"" },
@@ -606,20 +616,58 @@ const SETTINGS = {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, { passive: true });
 
-  // ----- Reise -----
-  $("#travelGrid").innerHTML = SETTINGS.travel.map(t=>`
-    <div class="card"><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p></div>`).join("");
-  const accomCats = ["Hotell","Hytte","Leilighet","Camping","Annet"];
-  $("#accomGrid").innerHTML = SETTINGS.accommodation.length ? SETTINGS.accommodation.map(a=>`
+// ----- Reise -----
+$("#travelGrid").innerHTML = SETTINGS.travel.map(t=>`
+  <div class="card"><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p></div>
+`).join("");
+
+const accomCats = ["Hotell","Hytte","Leilighet","Camping","Annet"];
+
+$("#accomGrid").innerHTML = SETTINGS.accommodation.length
+  ? SETTINGS.accommodation.map(a=>`
     <div class="card">
       <span class="chip">${esc(a.category)}</span>
       <h3>${esc(a.name)}</h3>
       <p>${esc(a.description||"")}</p>
-      <div class="meta">${a.address?`<span>${esc(a.address)}</span>`:""}${a.distance?`<span>${esc(a.distance)}</span>`:""}${a.phone?`<span>${esc(a.phone)}</span>`:""}</div>
-      ${a.note?`<div class="note">${esc(a.note)}</div>`:""}
-      ${(a.mapUrl||a.bookingUrl)?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">${a.mapUrl?`<a class="btn light" href="${esc(a.mapUrl)}" target="_blank" rel="noopener">Åpne i kart</a>`:""}${a.bookingUrl?`<a class="btn light" href="${esc(a.bookingUrl)}" target="_blank" rel="noopener">Bestill her</a>`:""}</div>`:""}
-    </div>`).join("")
-    : `<div class="card"><p>[Overnattingsforslag kommer. Kategorier: ${accomCats.join(", ")}.]</p></div>`;
+
+      <div class="meta">
+        ${a.address?`<span>${esc(a.address)}</span>`:""}
+        ${a.distance?`<span>${esc(a.distance)}</span>`:""}
+        ${a.phone && a.name !== "Sagafjord Hotel"?`<span>${esc(a.phone)}</span>`:""}
+      </div>
+
+      ${a.note?`<div class="note" style="white-space:pre-line">${esc(a.note)}</div>`:""}
+
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+
+        ${a.name === "Sagafjord Hotel" && a.bookingUrl?`
+          <a class="btn light" href="${esc(a.bookingUrl)}">
+            Send e-post
+          </a>
+        `:""}
+
+        ${a.name === "Sagafjord Hotel" && a.phone?`
+          <a class="btn light" href="tel:${esc(a.phone)}">
+            Ring hotellet
+          </a>
+        `:""}
+
+        ${a.mapUrl?`
+          <a class="btn light" href="${esc(a.mapUrl)}" target="_blank" rel="noopener">
+            Åpne i kart
+          </a>
+        `:""}
+
+        ${a.bookingUrl && a.name !== "Sagafjord Hotel"?`
+          <a class="btn light" href="${esc(a.bookingUrl)}" target="_blank" rel="noopener">
+            Bestill her
+          </a>
+        `:""}
+
+      </div>
+    </div>
+  `).join("")
+  : `<div class="card"><p>[Overnattingsforslag kommer. Kategorier: ${accomCats.join(", ")}.]</p></div>`;
 
   // ----- Gaver -----
 const GAVE_API = "https://script.google.com/macros/s/AKfycbyY6IrpKy-g8QJVdzpg1ggMbYINLmSrhCrmN2Sv1oEPU9gWC7zqOtISA3p3kQmNAYux/exec";

@@ -147,6 +147,17 @@
     margin-top: 8px;
   }
 
+  /* ================= BILDER PÅ TIPSKORT ================= */
+
+  .tip-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+
   /* ================= KATEGORIFILTRE ================= */
 
   .days {
@@ -347,18 +358,17 @@
       max-width: 640px;
     }
   }
-  
-  /* Skjul "Tips kommer" når kategorien har innhold */
-#areaEmpty[hidden] {
-  display: none;
-}
 
-  
+  /* Skjul "Tips kommer" når kategorien har innhold */
+
+  #areaEmpty[hidden] {
+    display: none;
+  }
+
 </style>
 
 <!-- ================= JAVASCRIPT ================= -->
 <script src="js/opplev.js" defer></script>
-
 
 </head>
 

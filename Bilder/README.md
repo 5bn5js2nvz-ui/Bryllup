@@ -1,1 +1,0 @@
-Bilder brukt på tuvar.no

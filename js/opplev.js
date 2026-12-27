@@ -159,6 +159,32 @@
   function createCard(tip) {
     const card = createElement("div", "card");
 
+    // ==================================================
+    // BILDE
+    // ==================================================
+
+    // Bildet vises bare hvis "image" er angitt i JSON.
+    if (typeof tip.image === "string" && tip.image.trim()) {
+      const image = createElement("img", "tip-image");
+
+      image.src = tip.image.trim();
+      image.alt = tip.name;
+      image.loading = "lazy";
+      image.decoding = "async";
+
+      // Fjern bildet dersom filen ikke finnes
+      // eller ikke kan lastes.
+      image.addEventListener("error", () => {
+        image.remove();
+      });
+
+      card.appendChild(image);
+    }
+
+    // ==================================================
+    // KATEGORI, TITTEL OG BESKRIVELSE
+    // ==================================================
+
     const category = createElement(
       "span",
       "chip",
@@ -177,6 +203,10 @@
       tip.description || ""
     );
 
+    // ==================================================
+    // INFORMASJON OM OPPLEVELSEN
+    // ==================================================
+
     const meta = createElement("div", "meta");
 
     addMeta(meta, tip.location);
@@ -192,7 +222,7 @@
 
     addMeta(meta, tip.weather);
 
-    // Vis grønn kategorietikett kun i "Alle"-fanen
+    // Vis grønn kategorietikett kun i "Alle"-fanen.
     if (activeCategory === "Alle") {
       card.appendChild(category);
     }
@@ -200,6 +230,10 @@
     card.appendChild(title);
     card.appendChild(description);
     card.appendChild(meta);
+
+    // ==================================================
+    // LENKE
+    // ==================================================
 
     const url = safeUrl(tip.url);
 
@@ -405,7 +439,7 @@
     swipeX = null;
     swipeY = null;
 
-    // Ignorer korte sveip og vertikal scrolling
+    // Ignorer korte sveip og vertikal scrolling.
     if (
       Math.abs(dx) < 60 ||
       Math.abs(dx) < Math.abs(dy) * 1.5
@@ -419,7 +453,7 @@
       ? currentIndex + 1
       : currentIndex - 1;
 
-    // Ikke sveip forbi første eller siste kategori
+    // Ikke sveip forbi første eller siste kategori.
     if (nextIndex < 0 || nextIndex >= CATEGORY_ORDER.length) {
       return;
     }

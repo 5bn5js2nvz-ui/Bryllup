@@ -138,8 +138,6 @@
     margin: 0 4px 4px 0;
   }
 
-  /* Juster kategorietiketten slik at teksten flukter med tittelen */
-
   .card .chip {
     margin-left: -10px;
   }
@@ -168,11 +166,14 @@
 
   .days {
     display: flex;
+    flex-wrap: nowrap;
     gap: 8px;
     overflow-x: auto;
+    overflow-y: hidden;
     padding: 4px 2px 12px;
-    scrollbar-width: none;
     margin: 0 -2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
 
   .days::-webkit-scrollbar {
@@ -374,7 +375,7 @@
 </style>
 
 <!-- ================= JAVASCRIPT ================= -->
-<script src="js/opplev.js" defer></script>
+<script src="js/opplev.js?v=4" defer></script>
 
 </head>
 
@@ -452,7 +453,7 @@
     <li>
       <a class="navbtn" href="index.html#svar">
         <svg viewBox="0 0 24 24">
-          <path d="M4 6h16v12H4zM4 7l8 6 8-6"/>
+          <path d="M4 6h16v12H4zM4 7l8 6-8-6"/>
         </svg>
         <span>Svar</span>
       </a>

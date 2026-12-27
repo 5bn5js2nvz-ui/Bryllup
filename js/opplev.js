@@ -5,7 +5,7 @@
   // INNSTILLINGER
   // ==================================================
 
-const DATA_URL = "data/opplevelsestips.json";
+  const DATA_URL = "data/opplevelsestips.json";
 
   const CATEGORIES = [
     "Fjellturer",
@@ -92,9 +92,33 @@ const DATA_URL = "data/opplevelsestips.json";
     }
   }
 
+  function prefersReducedMotion() {
+    return window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+  }
+
   // ==================================================
   // KATEGORIFANER
   // ==================================================
+
+  function centerActiveTab() {
+    const activeTab = filters.querySelector(
+      '.tab[aria-selected="true"]'
+    );
+
+    if (!activeTab) return;
+
+    const targetLeft =
+      activeTab.offsetLeft -
+      filters.offsetLeft -
+      (filters.clientWidth - activeTab.offsetWidth) / 2;
+
+    filters.scrollTo({
+      left: targetLeft,
+      behavior: prefersReducedMotion() ? "instant" : "smooth"
+    });
+  }
 
   function renderFilters() {
     filters.replaceChildren();
@@ -124,6 +148,8 @@ const DATA_URL = "data/opplevelsestips.json";
 
       filters.appendChild(button);
     });
+
+    centerActiveTab();
   }
 
   // ==================================================
@@ -212,6 +238,8 @@ const DATA_URL = "data/opplevelsestips.json";
       list.appendChild(createCard(tip));
     });
 
+    // Vis "Tips kommer" bare når valgt fane er tom.
+    // Dette gjelder også "Alle" hvis ingen tips finnes.
     empty.hidden = visibleTips.length > 0;
 
     if (!empty.hidden) {
@@ -344,66 +372,65 @@ const DATA_URL = "data/opplevelsestips.json";
 
     applyLanguage();
   });
-  
+
   // ==================================================
-// SVEIP MELLOM KATEGORIER
-// ==================================================
+  // SVEIP MELLOM KATEGORIER
+  // ==================================================
 
-const CATEGORY_ORDER = ["Alle", ...CATEGORIES];
-const opplevView = document.querySelector("main");
+  const CATEGORY_ORDER = ["Alle", ...CATEGORIES];
+  const opplevView = document.querySelector("main");
 
-let swipeX = null;
-let swipeY = null;
+  let swipeX = null;
+  let swipeY = null;
 
-opplevView.addEventListener("touchstart", event => {
-  const touch = event.changedTouches[0];
+  opplevView.addEventListener("touchstart", event => {
+    const touch = event.changedTouches[0];
 
-  swipeX = touch.clientX;
-  swipeY = touch.clientY;
-}, { passive: true });
+    swipeX = touch.clientX;
+    swipeY = touch.clientY;
+  }, { passive: true });
 
-opplevView.addEventListener("touchend", event => {
-  if (swipeX === null) return;
+  opplevView.addEventListener("touchend", event => {
+    if (swipeX === null) return;
 
-  const touch = event.changedTouches[0];
+    const touch = event.changedTouches[0];
 
-  const dx = touch.clientX - swipeX;
-  const dy = touch.clientY - swipeY;
+    const dx = touch.clientX - swipeX;
+    const dy = touch.clientY - swipeY;
 
-  swipeX = null;
-  swipeY = null;
+    swipeX = null;
+    swipeY = null;
 
-  // Ignorer korte sveip og vertikal scrolling
-  if (
-    Math.abs(dx) < 60 ||
-    Math.abs(dx) < Math.abs(dy) * 1.5
-  ) {
-    return;
-  }
+    // Ignorer korte sveip og vertikal scrolling
+    if (
+      Math.abs(dx) < 60 ||
+      Math.abs(dx) < Math.abs(dy) * 1.5
+    ) {
+      return;
+    }
 
-  const currentIndex = CATEGORY_ORDER.indexOf(activeCategory);
+    const currentIndex = CATEGORY_ORDER.indexOf(activeCategory);
 
-  const nextIndex = dx < 0
-    ? currentIndex + 1
-    : currentIndex - 1;
+    const nextIndex = dx < 0
+      ? currentIndex + 1
+      : currentIndex - 1;
 
-  // Ikke sveip forbi første eller siste kategori
-  if (nextIndex < 0 || nextIndex >= CATEGORY_ORDER.length) {
-    return;
-  }
+    // Ikke sveip forbi første eller siste kategori
+    if (nextIndex < 0 || nextIndex >= CATEGORY_ORDER.length) {
+      return;
+    }
 
-  activeCategory = CATEGORY_ORDER[nextIndex];
+    activeCategory = CATEGORY_ORDER[nextIndex];
 
-  renderFilters();
-  renderTips();
+    renderFilters();
+    renderTips();
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion() ? "instant" : "smooth"
+    });
 
-}, { passive: true });
-
+  }, { passive: true });
 
   // ==================================================
   // START

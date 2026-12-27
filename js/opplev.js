@@ -192,7 +192,11 @@
 
     addMeta(meta, tip.weather);
 
-    card.appendChild(category);
+    // Vis grønn kategorietikett kun i "Alle"-fanen
+    if (activeCategory === "Alle") {
+      card.appendChild(category);
+    }
+
     card.appendChild(title);
     card.appendChild(description);
     card.appendChild(meta);

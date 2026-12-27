@@ -344,6 +344,66 @@ const DATA_URL = "data/opplevelsestips.json";
 
     applyLanguage();
   });
+  
+  // ==================================================
+// SVEIP MELLOM KATEGORIER
+// ==================================================
+
+const CATEGORY_ORDER = ["Alle", ...CATEGORIES];
+const opplevView = document.querySelector("main");
+
+let swipeX = null;
+let swipeY = null;
+
+opplevView.addEventListener("touchstart", event => {
+  const touch = event.changedTouches[0];
+
+  swipeX = touch.clientX;
+  swipeY = touch.clientY;
+}, { passive: true });
+
+opplevView.addEventListener("touchend", event => {
+  if (swipeX === null) return;
+
+  const touch = event.changedTouches[0];
+
+  const dx = touch.clientX - swipeX;
+  const dy = touch.clientY - swipeY;
+
+  swipeX = null;
+  swipeY = null;
+
+  // Ignorer korte sveip og vertikal scrolling
+  if (
+    Math.abs(dx) < 60 ||
+    Math.abs(dx) < Math.abs(dy) * 1.5
+  ) {
+    return;
+  }
+
+  const currentIndex = CATEGORY_ORDER.indexOf(activeCategory);
+
+  const nextIndex = dx < 0
+    ? currentIndex + 1
+    : currentIndex - 1;
+
+  // Ikke sveip forbi første eller siste kategori
+  if (nextIndex < 0 || nextIndex >= CATEGORY_ORDER.length) {
+    return;
+  }
+
+  activeCategory = CATEGORY_ORDER[nextIndex];
+
+  renderFilters();
+  renderTips();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}, { passive: true });
+
 
   // ==================================================
   // START

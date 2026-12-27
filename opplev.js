@@ -5,7 +5,7 @@
   // INNSTILLINGER
   // ==================================================
 
-  const DATA_URL = "opplevelsestips.json";
+const DATA_URL = "data/opplevelsestips.json";
 
   const CATEGORIES = [
     "Fjellturer",

@@ -190,6 +190,37 @@
     section.block{padding:72px 0}
     nav.bottom ul{max-width:640px}
   }
+  
+  /* Kontaktkort på mobil */
+#contactList {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#contactList .card {
+  min-width: 0;
+  padding: 16px 12px;
+}
+
+#contactList .card h3 {
+  font-size: 1.05rem;
+}
+
+#contactList .card p {
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+/* Toastmastere bruker hele bredden */
+#contactList .card:nth-child(3) {
+  grid-column: 1 / -1;
+  padding: 22px;
+}
+
+#contactList .card:nth-child(3) p {
+  font-size: 0.95rem;
+}
+
+  
 </style>
 </head>
 <body>
@@ -471,7 +502,7 @@ const SETTINGS = {
       <button class="navbtn" id="moreBtn" aria-expanded="false" aria-controls="morePanel"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mer</button>
       <div class="morepanel" id="morePanel" role="menu">
         <button role="menuitem" data-go="gaver">Gaver</button>
-        <button role="menuitem" onclick="window.location.href='opplev.html'">Opplev området</button>
+        <button role="menuitem" onclick="window.location.href='opplev.html'">Opplev området</button>ø
         <button role="menuitem" data-go="faq">Spørsmål og svar</button>
         <button role="menuitem" data-go="kontakt">Kontakt</button>
       </div>

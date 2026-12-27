@@ -163,7 +163,6 @@
     // BILDE
     // ==================================================
 
-    // Bildet vises bare hvis "image" er angitt i JSON.
     if (typeof tip.image === "string" && tip.image.trim()) {
       const image = createElement("img", "tip-image");
 
@@ -172,8 +171,7 @@
       image.loading = "lazy";
       image.decoding = "async";
 
-      // Fjern bildet dersom filen ikke finnes
-      // eller ikke kan lastes.
+      // Fjern bildet hvis det ikke kan lastes.
       image.addEventListener("error", () => {
         image.remove();
       });
@@ -204,25 +202,19 @@
     );
 
     // ==================================================
-    // INFORMASJON OM OPPLEVELSEN
+    // STED OG TIDSBRUK
     // ==================================================
 
     const meta = createElement("div", "meta");
 
     addMeta(meta, tip.location);
     addMeta(meta, tip.duration);
-    addMeta(meta, tip.difficulty);
 
-    if (tip.familyFriendly) {
-      addMeta(
-        meta,
-        translate("Barnevennlig") + ": " + tip.familyFriendly
-      );
-    }
+    // ==================================================
+    // BYGG KORTET
+    // ==================================================
 
-    addMeta(meta, tip.weather);
-
-    // Vis grønn kategorietikett kun i "Alle"-fanen.
+    // Vis kategorietikett kun i "Alle"-fanen.
     if (activeCategory === "Alle") {
       card.appendChild(category);
     }

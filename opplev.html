@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
 <title>Opplev Ørsta & Sunnmøre · Tuva & Håvar</title>
+
 <meta name="description" content="Våre tips til fjellturer, natur, mat og aktiviteter på Sunnmøre under bryllupshelga.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,7 +99,7 @@
     color: var(--ink);
   }
 
-  /* KORT */
+  /* ================= KORT ================= */
 
   .grid {
     display: grid;
@@ -145,7 +147,7 @@
     margin-top: 8px;
   }
 
-  /* KATEGORIFILTRE */
+  /* ================= KATEGORIFILTRE ================= */
 
   .days {
     display: flex;
@@ -179,7 +181,7 @@
     color: #fff;
   }
 
-  /* KNAPPER */
+  /* ================= KNAPPER ================= */
 
   .btn {
     display: inline-flex;
@@ -210,7 +212,7 @@
     outline-offset: 3px;
   }
 
-  /* SPRÅKKNAPP */
+  /* ================= SPRÅKKNAPP ================= */
 
   .langbtn {
     opacity: .8;
@@ -229,7 +231,7 @@
     box-shadow: 0 4px 14px rgba(60,55,40,.12);
   }
 
-  /* BUNNMENY */
+  /* ================= BUNNMENY ================= */
 
   nav.bottom {
     position: fixed;
@@ -488,29 +490,56 @@
   </ul>
 </nav>
 
-<!-- ================= INNSTILLINGER ================= -->
+<!-- ============================================================
+     OPPLEVELSESTIPS – REDIGER HER
+     ============================================================
+
+     Dette er den eneste delen du trenger å redigere når
+     du skal legge til, endre eller fjerne opplevelsestips.
+
+     KATEGORIER:
+     - Fjellturer
+     - Natur & fjord
+     - Mat & drikke
+     - Aktiviteter
+     - Dagsturer
+
+     Hvert tips vises automatisk i riktig kategori.
+
+     ============================================================ -->
 
 <script>
-
-// LEGG INN OPPLEVELSESTIPS HER.
-// Du kan legge til så mange tips du ønsker.
 
 const SETTINGS = {
 
   area: [
 
-    // EKSEMPEL:
-    // {
-    //   category: "Fjellturer",
-    //   name: "Navn på tur",
-    //   description: "Kort beskrivelse",
-    //   location: "Sted",
-    //   duration: "3 timer",
-    //   difficulty: "Middels",
-    //   familyFriendly: "Ja",
-    //   weather: "Oppholdsvær",
-    //   url: "https://example.com"
-    // }
+    /*
+    ============================================================
+    EKSEMPEL PÅ ET OPPLEVELSESTIPS
+    ============================================================
+
+    Kopier eksempelet nedenfor og lim det inn mellom
+    klammene i area-listen.
+
+    Fjern kommentartegnene rundt eksempelet når det skal vises.
+
+    {
+      category: "Fjellturer",
+      name: "Saksa",
+      description: "En flott fjelltur med utsikt over Hjørundfjorden.",
+      location: "Urke",
+      duration: "4–5 timer",
+      difficulty: "Krevende",
+      familyFriendly: "Nei",
+      weather: "Best i oppholdsvær",
+      url: "https://ut.no"
+    },
+
+    ============================================================
+    LEGG INN DINE EGNE TIPS NEDENFOR
+    ============================================================
+    */
 
   ]
 
@@ -525,18 +554,17 @@ const SETTINGS = {
 
   const $ = s => document.querySelector(s);
 
-  const esc = s => String(s).replace(
-    /[&<>"']/g,
-    c => ({
-      "&": "&",
-      "<": "<",
-      ">": ">",
-      '"': """,
-      "'": "'"
-    }[c])
-  );
+  // Rettet funksjon for trygg visning av tekst i HTML.
+  // Denne erstatter den tidligere funksjonen som hadde syntaksfeil.
 
-  // KATEGORIER
+  const esc = s => String(s)
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """)
+    .replace(/'/g, "'");
+
+  // ================= KATEGORIER =================
 
   const areaCats = [
     "Fjellturer",
@@ -568,7 +596,7 @@ const SETTINGS = {
     return nnWords[s] || s;
   }
 
-  // VIS OPPLEVELSER
+  // ================= VIS OPPLEVELSER =================
 
   function renderArea() {
 
@@ -645,7 +673,7 @@ const SETTINGS = {
     $("#areaEmpty").hidden = list.length > 0;
   }
 
-  // KATEGORIFILTER
+  // ================= KATEGORIFILTER =================
 
   $("#areaFilters").addEventListener("click", e => {
 
@@ -658,7 +686,7 @@ const SETTINGS = {
 
   });
 
-  // BUNNMENY
+  // ================= BUNNMENY =================
 
   const btn = $("#moreBtn");
   const panel = $("#morePanel");
@@ -670,6 +698,7 @@ const SETTINGS = {
 
   btn.addEventListener("click", e => {
 
+    e.preventDefault();
     e.stopPropagation();
 
     const open = panel.classList.toggle("open");
@@ -694,7 +723,7 @@ const SETTINGS = {
 
   });
 
-  // SPRÅK
+  // ================= SPRÅK =================
 
   function applyLang() {
 
